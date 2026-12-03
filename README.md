@@ -6,6 +6,8 @@ hii, also this is my first ever public repo so be nice :sob:
 
 basically you give it your modules, it loads them in the order you want, then you can call init/start/whatever on all of them or hook stuff up to heartbeat and renderstep. if one module errors it just reports it and keeps going so one broken script doesn't take down your whole game
 
+btw tests not done by me 😔 i didnt feel like doing at all
+
 ## example
 
 ```luau
