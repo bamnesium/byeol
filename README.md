@@ -52,6 +52,17 @@ settings:
 - `setMemoryTracking(false)` turns off the memory categories in the dev console. makes bindings noticeably faster if you don't need them
 - `setProfiling(true)` puts a microprofiler label on each module
 
+## interval example
+
+```luau
+function DataService.autosave(elapsed: number)
+	print(`saving, it's been {elapsed} seconds`)
+end
+
+-- saves everyone's data every 30 seconds
+Byeol.bindToInterval({ DataService }, ".autosave", 30)
+```
+
 ## tests
 
 ```bash
