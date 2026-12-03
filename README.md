@@ -45,7 +45,7 @@ run gives you back the modules that didn't error, so you can just pass that into
 
 binding (these all give you back a function to stop it):
 - `bindToHeartbeat`, `bindToRenderStep`, `bindToPreSimulation`, `bindToPostSimulation`, `bindToPreAnimation`, `bindToPreRender`
-- `bindToInterval(modules, method, seconds)` for stuff that runs every x seconds
+- `bindToInterval(modules, method, seconds)` for stuff that runs every x seconds. it passes how long it's been since the last run
 - `bindTo(modules, method, signal)` for any other signal
 
 settings:
