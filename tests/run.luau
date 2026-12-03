@@ -417,6 +417,37 @@ test("bindToHeartbeat runs every module each frame, and an error skips only that
 	equal(counts[1], 4, "stopped")
 end)
 
+test("a module that yields and then errors gets blamed, not the next one", function(B, world)
+	local first = true
+	local fast_runs = 0
+	B.bindToHeartbeat({
+		module_script("Slow", {
+			tick = function()
+				if first then
+					first = false
+					coroutine.yield()
+					error("late")
+				end
+			end,
+		}),
+		module_script("Fast", {
+			tick = function()
+				fast_runs += 1
+			end,
+		}),
+	}, ".tick")
+	-- frame 1 stops inside Slow, frame 2 runs while it's waiting
+	local frame = coroutine.create(function()
+		world.run_service.Heartbeat:Fire(0)
+	end)
+	coroutine.resume(frame)
+	world.run_service.Heartbeat:Fire(0)
+	coroutine.resume(frame)
+	equal(#world.spawned_errors, 1)
+	assert(string.find(world.spawned_errors[1], "Slow.tick errored", 1, true), "blames Slow")
+	equal(fast_runs, 2, "Fast still ran in both frames")
+end)
+
 test("memory categories are set per module and reset after", function(B, world)
 	B.bindToHeartbeat({ { tick = function() end }, { tick = function() end } }, ".tick")
 	world.run_service.Heartbeat:Fire(0)

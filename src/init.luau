@@ -315,7 +315,36 @@ local function runner(modules: Modules, method_name: string): ((...any) -> ())?
 	const fast = if with_self then plain_self else plain
 	const fast_tracked = if with_self then tracked_self else tracked
 
+	-- used when an earlier frame is still stuck in a yield. that frame needs
+	-- `cursor` left alone, so this one protects each module separately instead
+	local function one_by_one(...: any)
+		for i = 1, count do
+			if track_memory then
+				debug.setmemorycategory(ids[i])
+			end
+			local ok
+			if with_self then
+				ok = xpcall(fns[i], catch, selves[i], ...)
+			else
+				ok = xpcall(fns[i], catch, ...)
+			end
+			if not ok then
+				complain(`{ids[i]}.{name} errored\n{last_stack}`)
+			end
+		end
+		if track_memory then
+			debug.resetmemorycategory()
+		end
+	end
+
+	local running = 0
+
 	return function(...: any)
+		if running > 0 then
+			one_by_one(...)
+			return
+		end
+		running += 1
 		const memory, profiling = track_memory, profile_modules
 		const body = if profiling then instrumented elseif memory then fast_tracked else fast
 		local start = 1
@@ -335,6 +364,7 @@ local function runner(modules: Modules, method_name: string): ((...any) -> ())?
 		if memory then
 			debug.resetmemorycategory()
 		end
+		running -= 1
 	end
 end
 
