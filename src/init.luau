@@ -363,6 +363,8 @@ end
 
 local Byeol = {}
 
+Byeol.version = "0.1.0"
+
 -- per-module memory categories in the dev console. on by default,
 -- turning it off makes bindings a good bit faster
 function Byeol.setMemoryTracking(enabled: boolean)
