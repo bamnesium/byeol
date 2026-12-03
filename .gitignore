@@ -1,0 +1,6 @@
+build/
+sourcemap.json
+.cache/
+*.rbxm
+.DS_Store
+.vscode/
