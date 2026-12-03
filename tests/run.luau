@@ -531,6 +531,20 @@ test("cleanup handles lists of tasks", function(B, world)
 	equal(world.undone(), 2)
 end)
 
+test("calling stop twice doesn't break anything", function(B, world)
+	local hits = 0
+	local stop = B.bindToHeartbeat({ {
+		tick = function()
+			hits += 1
+		end,
+	} }, ".tick")
+	world.run_service.Heartbeat:Fire(0)
+	stop()
+	stop()
+	world.run_service.Heartbeat:Fire(0)
+	equal(hits, 1)
+end)
+
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
 	process.exit(1)
