@@ -75,6 +75,8 @@ lune run tests/run bench
 
 ## install
 
-not on wally or pesde yet, just copy `src/init.luau` into a modulescript called Byeol. or submodule it and point rojo at `src`
+grab `byeol.rbxm` from [releases](../../releases) and drop it in ReplicatedStorage. or copy `src/init.luau` into a modulescript called Byeol, or submodule it and point rojo at `src`
+
+not on wally or pesde yet
 
 made by haeneomi 🌅
