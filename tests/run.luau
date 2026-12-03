@@ -474,6 +474,39 @@ test("profiler labels open and close, even when a module fails", function(B, wor
 	equal(world.profile_depth, 0, "every label closed")
 end)
 
+test("the other runservice binds fire too", function(B, world)
+	local hits = {}
+	local function counter(name)
+		return {
+			tick = function()
+				hits[name] = (hits[name] or 0) + 1
+			end,
+		}
+	end
+	B.bindToPostSimulation({ counter("post") }, ".tick")
+	B.bindToPreAnimation({ counter("anim") }, ".tick")
+	B.bindToPreRender({ counter("render") }, ".tick")
+	world.run_service.PostSimulation:Fire(0)
+	world.run_service.PreAnimation:Fire(0)
+	world.run_service.PreRender:Fire(0)
+	equal(hits.post, 1)
+	equal(hits.anim, 1)
+	equal(hits.render, 1)
+end)
+
+test("errors say which module broke", function(B, world)
+	B.run({
+		module_script("Combat", {
+			init = function()
+				error("oops")
+			end,
+		}),
+	}, ".init")
+	local message = world.spawned_errors[1]
+	assert(message and string.find(message, "Combat.init errored", 1, true), "names the module")
+	assert(string.find(message, "oops", 1, true), "keeps the error")
+end)
+
 test("bindToRenderStep with a priority binds and unbinds by name", function(B, world)
 	local stop = B.bindToRenderStep({ { draw = function() end } }, ".draw", 100)
 	local name = next(world.render_binds)
@@ -539,6 +572,8 @@ test("bindToInterval fires on schedule without drift, once after a hitch", funct
 	equal(fired[1], 1)
 	equal(fired[3], 5.5 - 2.05)
 	assert(not pcall(B.bindToInterval, {}, ".tick", 0), "zero refused")
+	assert(not pcall(B.bindToInterval, {}, ".tick", math.huge), "infinity refused")
+	assert(not pcall(B.bindToInterval, {}, ".tick", 0 / 0), "nan refused")
 end)
 
 test("cleanup handles lists of tasks", function(B, world)
