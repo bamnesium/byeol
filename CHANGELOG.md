@@ -2,6 +2,8 @@
 
 ## 0.1.1
 
+small fix :D the new luau type solver was yelling at byeol, now it isnt
+
 - passes the new luau type solver now, no behaviour changes
 
 ## 0.1.0
