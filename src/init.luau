@@ -65,7 +65,8 @@ local function stop_thing(thing: any)
 	for _, key in STOPPERS do
 		const method = thing[key]
 		if type(method) == "function" then
-			method(thing)
+			-- the new solver loses track of `any` after a type() check, so spell it out
+			(method :: (any) -> ())(thing)
 			return
 		end
 	end
@@ -92,7 +93,7 @@ local function load_module(value: any, errors: ErrorMap?): Module?
 	if type(value) == "table" then
 		return value
 	end
-	if typeof(value) ~= "Instance" or not value:IsA("ModuleScript") then
+	if typeof(value) ~= "Instance" or not (value :: Instance):IsA("ModuleScript") then
 		return nil
 	end
 
@@ -152,10 +153,10 @@ local function resolve(modules: Modules): { any }
 		end
 	end
 	for _, entry in modules do
-		if typeof(entry) ~= "Instance" or entry:IsA("ModuleScript") then
+		if typeof(entry) ~= "Instance" or (entry :: Instance):IsA("ModuleScript") then
 			add(entry)
 		else
-			for _, child in sorted_modules(entry:GetChildren()) do
+			for _, child in sorted_modules((entry :: Instance):GetChildren()) do
 				add(child)
 			end
 		end
@@ -456,7 +457,7 @@ function Byeol.bindTo(modules: Modules, methodName: string, event: Event): Stop
 		error("[byeol] bindTo wants something with a Connect (or connect) method, or a function", 2)
 	end
 	return bind(modules, methodName, function(run)
-		return hook(signal, run)
+		return (hook :: (any, any) -> any)(signal, run)
 	end)
 end
 
