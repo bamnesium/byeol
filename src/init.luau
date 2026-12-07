@@ -394,7 +394,7 @@ end
 
 local Byeol = {}
 
-Byeol.version = "0.1.0"
+Byeol.version = "0.1.1"
 
 -- per-module memory categories in the dev console. on by default,
 -- turning it off makes bindings a good bit faster

@@ -1,5 +1,9 @@
 # changelog
 
+## 0.1.1
+
+- passes the new luau type solver now, no behaviour changes
+
 ## 0.1.0
 
 first release :D
